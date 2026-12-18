@@ -44,9 +44,20 @@ final class AventureroModelo
     {
         // TODO 5.1 · Busca al aventurero por usuario con una sentencia preparada.
         //            Necesitas: id, usuario, nombre, clase y password_hash.
+        $stmt = $this->pdo->prepare(
+            'SELECT id, usuario, nombre, clase, password_hash FROM aventureros WHERE usuario = ?'
+        );
+        $stmt->execute([$usuario]);
+        $fila = $stmt->fetch();
+
         // TODO 5.2 · Si no existe o password_verify($clave, $hash) es false → return null.
+        if ($fila === false || !password_verify($clave, $fila['password_hash'])) {
+            return null;
+        }
+
         // TODO 5.3 · Quita password_hash de la fila antes de devolverla.
-        throw new Pendiente('Paso 5: completa AventureroModelo::login()');
+        unset($fila['password_hash']);
+        return $fila;
     }
 
     /**
