@@ -32,13 +32,29 @@ final class ObjetoModelo
 
         // TODO 2.1 · Si llega $tipo y está en self::TIPOS, añade " AND tipo = :tipo"
         //            y guarda el valor en $parametros[':tipo'].
+        if ($tipo !== null && in_array($tipo, self::TIPOS, true)) {
+            $sql .= ' AND tipo = :tipo';
+            $parametros[':tipo'] = $tipo;
+        }
         // TODO 2.2 · Lo mismo con $precioMax  →  " AND precio <= :precio_max"
+        if ($precioMax !== null) {
+            $sql .= ' AND precio <= :precio_max';
+            $parametros[':precio_max'] = $precioMax;
+        }
         // TODO 2.3 · Si $soloStock es true      →  " AND stock > 0"   (no lleva parámetro)
+        if ($soloStock) {
+            $sql .= ' AND stock > 0';
+        }
         // TODO 2.4 · Añade el ORDER BY eligiendo de self::ORDENES (lista blanca).
         //            ¿Por qué aquí no se puede usar un parámetro?
+        //            Porque los nombres de columna/dirección son parte de la
+        //            estructura del SQL, no valores; se eligen de una lista cerrada.
+        $sql .= ' ORDER BY ' . (self::ORDENES[$orden] ?? self::ORDENES['nombre']);
 
         // TODO 2.5 · prepare() + execute($parametros) + fetchAll()
-        throw new Pendiente('Paso 2: completa ObjetoModelo::listar()');
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($parametros);
+        return $stmt->fetchAll();
     }
 
     /** Resumen por tipo: GROUP BY + funciones de agregado + HAVING. */
